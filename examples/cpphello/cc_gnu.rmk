@@ -1,0 +1,38 @@
+# Compiler rules (GNU g++/clang-style). Defaults can be overridden by the including file.
+
+var ARCH = ${env:RADMAKE_ARCH:-${os}}
+
+var CXX = g++
+
+namespace common {
+  var CXXFLAGS = -Wall -Wextra -pedantic
+  var LDFLAGS  =
+}
+
+namespace debug {
+  var CXXFLAGS = -O0 -g
+  var LDFLAGS  =
+}
+
+namespace release {
+  var CXXFLAGS = -O2 -DNDEBUG
+  var LDFLAGS  =
+}
+
+rule cc(config, src) {
+  desc    = Compile ${src} [${config}]
+  env     = CPATH C_INCLUDE_PATH CPLUS_INCLUDE_PATH LIBRARY_PATH
+  deps    = mkdir(path=${OUTDIR}/${config})
+  command = ${CXX} -std=${CXXSTD} ${common.CXXFLAGS} ${prefix:-I:${INCLUDES}} ${${config}.CXXFLAGS} -c ${src} -o ${OUTDIR}/${config}/${stem:${src}}.o
+  outputs = ${OUTDIR}/${config}/${stem:${src}}.o
+}
+
+rule link_exe(config, out, objs, libs) {
+  desc    = Link ${out} [${config}]
+  env     = LIBRARY_PATH LD_LIBRARY_PATH
+  deps    = mkdir(path=${OUTDIR}/${config})
+  # LIBS is a list of bare library names ("foo bar" -> "-lfoo -lbar").
+  # libs= is a raw escape hatch (full .a/.so paths or linker flags).
+  command = ${CXX} ${common.LDFLAGS} ${${config}.LDFLAGS} ${objs} ${prefix:-l:${LIBS}} ${libs} -o ${OUTDIR}/${config}/${out}
+  outputs = ${OUTDIR}/${config}/${out}
+}

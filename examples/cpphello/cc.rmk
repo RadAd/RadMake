@@ -1,0 +1,10 @@
+# Select C/C++ toolchain: msvc or gnu (override with RADMAKE_TOOLCHAIN).
+var TOOLCHAIN = ${env:RADMAKE_TOOLCHAIN:-${TOOLCHAIN_DEFAULT}}
+include "cc_${TOOLCHAIN}.rmk"
+
+# Default output directory (project can override by setting OUTDIR after this include).
+var OUTDIR = ${env:RADMAKE_OUTDIR:-build/${ARCH}}
+
+# C++ language standard (e.g. c++17, c++20, c++23, c++latest).
+# Project can override by setting CXXSTD after this include.
+var CXXSTD = ${env:RADMAKE_CXXSTD:-c++17}

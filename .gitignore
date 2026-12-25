@@ -1,0 +1,23 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.sdf
+*.opensdf
+*.ipch
+
+# Build outputs
+Bin/
+Int/
+build/
+out/
+
+# radmake local state/cache
+.radmake/
+
+# Logs/temp
+*.log
+
+# PDBs
+*.pdb
+*.ilk

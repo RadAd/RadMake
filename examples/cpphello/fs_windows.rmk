@@ -1,0 +1,20 @@
+# Windows filesystem/shell rules.
+
+var EXE = .exe
+
+rule mkdir(path) {
+  desc     = Ensure directory ${path}
+  outputs  = ${path:${path}}
+  no_trace = true
+  command  = cmd /C if not exist ${path:${path}} mkdir ${path:${path}}
+}
+
+rule clean_dir(path) {
+  desc     = Remove ${path}
+  phony    = true
+  no_trace = true
+  command  = cmd /C if exist ${path:${path}} rmdir /S /Q ${path:${path}}
+}
+
+# Default toolchain for this platform (can be overridden by RADMAKE_TOOLCHAIN / main .rmk).
+var TOOLCHAIN_DEFAULT = msvc

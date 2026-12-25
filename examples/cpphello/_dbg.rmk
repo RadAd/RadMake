@@ -1,0 +1,9 @@
+var ARCH = ${env:VSCMD_ARG_TGT_ARCH:-${env:Platform:-${os}}}
+var OUTDIR = build/${ARCH}
+var INCLUDES = src
+include "fs_${os}.rmk"
+task t {
+  phony = true
+  command = echo TD=${TOOLCHAIN_DEFAULT} TOOLCHAIN=${TOOLCHAIN}
+}
+default t

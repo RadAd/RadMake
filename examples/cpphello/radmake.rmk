@@ -1,0 +1,41 @@
+# C++ example: compile all .cpp files in src/ into an exe.
+
+include "fs_${os}.rmk"
+include "cc.rmk"
+
+# Project include directories (space or ; separated). Mapped to the toolchain's
+# include flag by cc_*.rmk (${prefix:/I :...} / ${prefix:-I:...}).
+var INCLUDES = src
+
+# Optional C++ standard (default: c++17; also settable via RADMAKE_CXXSTD):
+# var CXXSTD = c++20
+
+# Optional library list (bare names, mapped to -lfoo / foo.lib per toolchain):
+# var LIBS = foo bar
+
+# Optional: override default output dir (default: build/${ARCH} from cc.rmk).
+# var OUTDIR = out/${ARCH}
+
+# Optional project-specific flag overrides (applied after toolchain defaults).
+# Shared across debug/release:
+#   var common.CXXFLAGS += /DFOO   (msvc style shown)
+# Per-config:
+#   var debug.CXXFLAGS += /DFOO
+# Add more include dirs:
+#   var INCLUDES += include;third_party/include
+
+# rule-to-rule call: app delegates to link_exe
+rule app(config) {
+  call link_exe(out="app${EXE}", objs="${outs:cc(src=src/**/*.cpp, config=${config})}", config=${config})
+}
+
+task debug   { call app(config=debug) }
+task release { call app(config=release) }
+task all     { deps = debug release }
+
+task clean {
+  phony = true
+  deps  = clean_dir(path=${OUTDIR})
+}
+
+default debug

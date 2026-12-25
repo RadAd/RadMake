@@ -1,0 +1,20 @@
+# POSIX filesystem/shell rules.
+
+var EXE =
+
+rule mkdir(path) {
+  desc     = Ensure directory ${path}
+  outputs  = ${path}
+  no_trace = true
+  command  = sh -c "mkdir -p '${path}'"
+}
+
+rule clean_dir(path) {
+  desc     = Remove ${path}
+  phony    = true
+  no_trace = true
+  command  = sh -c "rm -rf '${path}'"
+}
+
+# Default toolchain for this platform (can be overridden by RADMAKE_TOOLCHAIN / main .rmk).
+var TOOLCHAIN_DEFAULT = gnu

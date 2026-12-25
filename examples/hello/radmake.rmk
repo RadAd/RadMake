@@ -1,0 +1,42 @@
+# Example radmake project
+# Demonstrates: variables, rules, tasks, deps, content-hash rebuilds, and --why.
+
+var CC = echo
+var MSG = hello from radmake
+
+task greet {
+  desc    = Generate greeting file
+  command = cmd /C "echo ${MSG} > ${path:${out:greet}}"
+  outputs = build/greeting.txt
+}
+
+task shout {
+  desc    = Transform greeting to uppercase marker
+  # ${out:greet} references greet's declared output (no duplicated filename).
+  # radmake also adds an implicit dep on greet because of that reference.
+  # Runtime tracing still records actual file reads tool-independently.
+  command = cmd /C "echo SHOUT: && type ${path:${out:greet}} > ${path:${out:shout}}"
+  outputs = build/shout.txt
+}
+
+task all {
+  desc  = Build everything
+  deps  = shout
+  phony = true
+}
+
+# Reusable parameterized "function" (rule).
+rule clean_dir(path) {
+  desc    = Remove ${path}
+  phony   = true
+  command = cmd /C "if exist ${path:${path}} rmdir /S /Q ${path:${path}}"
+}
+
+# deps can reference rule invocations directly; radmake synthesizes task nodes.
+task clean {
+  desc  = Remove build outputs
+  phony = true
+  deps  = clean_dir(path=build) clean_dir(path=build_tmp)
+}
+
+default all

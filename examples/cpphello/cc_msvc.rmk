@@ -1,0 +1,39 @@
+# Compiler rules (MSVC). Defaults can be overridden by the including file.
+
+# Arch is detected from the active MSVC developer environment when present.
+var ARCH = ${env:RADMAKE_ARCH:-${env:VSCMD_ARG_TGT_ARCH:-${env:Platform:-${os}}}}
+
+var CXX = cl
+
+namespace common {
+  var CXXFLAGS = /nologo /EHsc /W4
+  var LDFLAGS  = /nologo
+}
+
+namespace debug {
+  var CXXFLAGS = /Od /Zi /MDd /FS
+  var LDFLAGS  = /DEBUG
+}
+
+namespace release {
+  var CXXFLAGS = /O2 /DNDEBUG /MD
+  var LDFLAGS  =
+}
+
+rule cc(config, src) {
+  desc    = Compile ${src} [${config}]
+  env     = INCLUDE LIB LIBPATH
+  deps    = mkdir(path=${OUTDIR}/${config})
+  command = ${CXX} /std:${CXXSTD} ${common.CXXFLAGS} ${prefix:/I :${INCLUDES}} ${${config}.CXXFLAGS} /c ${src} /Fo${OUTDIR}/${config}/${stem:${src}}.obj
+  outputs = ${OUTDIR}/${config}/${stem:${src}}.obj
+}
+
+rule link_exe(config, out, objs, libs) {
+  desc    = Link ${out} [${config}]
+  env     = INCLUDE LIB LIBPATH
+  deps    = mkdir(path=${OUTDIR}/${config})
+  # LIBS is a list of bare library names ("foo bar" -> "foo.lib bar.lib").
+  # libs= is a raw escape hatch (full .lib paths or /DEFAULTLIB: flags).
+  command = ${CXX} ${common.LDFLAGS} ${objs} ${suffix:.lib:${LIBS}} ${libs} /link ${${config}.LDFLAGS} /OUT:${OUTDIR}/${config}/${out}
+  outputs = ${OUTDIR}/${config}/${out}
+}
